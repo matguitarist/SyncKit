@@ -1,0 +1,7 @@
+{
+  "check" : "VE1CMfmqjQWruE9bnprcAW1Zx9O38rxi9I31Tm2Hl79mpk3aGpwNK75JvDA=",
+  "format" : 1,
+  "iterations" : 1000,
+  "kdf" : "pbkdf2-sha256",
+  "salt" : "mOQI5sFv4CyQTLwsM0UHH4w2lWWlcF\/kaon6Xau+z\/c="
+}
