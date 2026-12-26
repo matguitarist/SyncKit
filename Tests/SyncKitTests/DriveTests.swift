@@ -80,6 +80,24 @@ import Testing
     }
 }
 
+@Suite struct SignInTests {
+    /// As the browser does, on a thread of its own, with the app waiting on the main one.
+    @MainActor @Test func theAnswerComesOnAnotherThread() async throws {
+        let page = try #require(URL(string: "com.example:/oauth2redirect?code=1"))
+        let back = try await withCheckedThrowingContinuation { answer in
+            let finish = GoogleAccount.finish(answer)
+            DispatchQueue.global().async { finish(page, nil) }
+        }
+        #expect(back == page)
+        await #expect(throws: SyncProblem.signedOut) {
+            _ = try await withCheckedThrowingContinuation { answer in
+                let finish = GoogleAccount.finish(answer)
+                DispatchQueue.global().async { finish(nil, nil) }
+            }
+        }
+    }
+}
+
 @MainActor
 @Suite struct KeeperTests {
     private let folder = FileManager.default.temporaryDirectory.appending(path: "SyncKitTests-\(UUID().uuidString)")

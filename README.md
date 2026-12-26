@@ -16,7 +16,7 @@ macOS 14 or iOS 17 or later. No strings: an app words each `SyncProblem` in its 
 ## Add it to an app
 
 ```swift
-.package(url: "https://github.com/matguitarist/SyncKit", from: "0.1.0"),
+.package(url: "https://github.com/matguitarist/SyncKit", from: "0.1.1"),
 .product(name: "SyncKit", package: "SyncKit"),
 ```
 

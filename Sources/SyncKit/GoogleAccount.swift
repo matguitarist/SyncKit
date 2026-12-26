@@ -39,9 +39,7 @@ public final class GoogleAccount: @unchecked Sendable {
         let back: URL
         do {
             back = try await withCheckedThrowingContinuation { answer in
-                let session = ASWebAuthenticationSession(url: page, callbackURLScheme: scheme) { url, error in
-                    if let url { answer.resume(returning: url) } else { answer.resume(throwing: error ?? SyncProblem.signedOut) }
-                }
+                let session = ASWebAuthenticationSession(url: page, callbackURLScheme: scheme, completionHandler: Self.finish(answer))
                 session.presentationContextProvider = anchor
                 anchor.session = session
                 session.start()
@@ -55,6 +53,13 @@ public final class GoogleAccount: @unchecked Sendable {
             _ = try exchange(["grant_type": "authorization_code", "code": code, "code_verifier": verifier, "redirect_uri": redirect])
         }.value
         return true
+    }
+
+    /// The browser answers on a thread of its own. Written inside `signIn`, this would belong to the main one and stop the app.
+    nonisolated static func finish(_ answer: CheckedContinuation<URL, any Error>) -> @Sendable (URL?, (any Error)?) -> Void {
+        { url, error in
+            if let url { answer.resume(returning: url) } else { answer.resume(throwing: error ?? SyncProblem.signedOut) }
+        }
     }
 
     func signInPage(verifier: String, state: String) -> URL? {
